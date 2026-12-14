@@ -138,22 +138,12 @@ export function PublicHeader({
           })}
 
           {user ? (
-            <div className="ml-1 flex items-center gap-1.5">
-              {user.role === "admin" ? (
-                <Link
-                  href="/admin"
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-neutral-300 bg-neutral-900 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800"
-                >
-                  Admin Panel
-                </Link>
-              ) : null}
-              <Link
-                href="/seller"
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                Dashboard Seller
-              </Link>
-            </div>
+            <Link
+              href="/seller"
+              className="ml-1 inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              Dashboard Seller
+            </Link>
           ) : (
             <div className="ml-1 flex items-center gap-1.5">
               <Link
@@ -253,22 +243,12 @@ export function PublicHeader({
 
             <div className="mt-2 flex flex-col gap-2 border-t border-neutral-200 pt-3">
               {user ? (
-                <>
-                  {user.role === "admin" ? (
-                    <Link
-                      href="/admin"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-neutral-900 px-4 text-sm font-semibold text-white hover:bg-neutral-800"
-                    >
-                      Admin Panel
-                    </Link>
-                  ) : null}
-                  <Link
-                    href="/seller"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-                  >
-                    Dashboard Seller
-                  </Link>
-                </>
+                <Link
+                  href="/seller"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+                >
+                  Dashboard Seller
+                </Link>
               ) : (
                 <>
                   <Link
