@@ -81,6 +81,23 @@ export default async function SellerDashboardPage({
     store.location?.cityName,
   );
 
+  const checklist = [
+    { label: "Nomor WhatsApp aktif", done: Boolean(store.whatsappNumber) },
+    { label: "Alamat & wilayah terisi", done: Boolean(store.location?.addressLine) },
+    {
+      label: "Koordinat GPS terpasang",
+      done:
+        store.location?.latitude !== null &&
+        store.location?.longitude !== null &&
+        store.location !== null,
+    },
+    { label: "Logo toko diunggah", done: Boolean(store.logoUrl) },
+    { label: "Minimal 1 produk tayang", done: stats.publishedProducts > 0 },
+  ];
+  const completenessPercent = Math.round(
+    (checklist.filter((c) => c.done).length / checklist.length) * 100,
+  );
+
   return (
     <div className="space-y-6">
       {params.created === "1" ? (
@@ -252,6 +269,75 @@ export default async function SellerDashboardPage({
             <p className="mt-1 text-2xl font-bold text-neutral-900">
               {stats.mapDirectionClicks}
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-neutral-900">
+              Skor Kelengkapan & SEO Toko
+            </h2>
+            <span className="rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">
+              {completenessPercent}%
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+            <div
+              className="h-full bg-brand-600 transition-all"
+              style={{ width: `${completenessPercent}%` }}
+            />
+          </div>
+          <ul className="space-y-1.5 text-xs">
+            {checklist.map((item) => (
+              <li
+                key={item.label}
+                className={
+                  item.done ? "text-brand-800 font-medium" : "text-neutral-600"
+                }
+              >
+                {item.done ? "[Selesai] " : "[Belum] "}
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
+          <h2 className="text-base font-bold text-neutral-900">
+            QR Code Katalog & Referral UMKM
+          </h2>
+          <p className="text-xs text-neutral-600">
+            Cetak QR Code katalog toko untuk ditempel di kasir/gerobak, atau ajak toko tetangga bergabung menggunakan kode rujukan Anda.
+          </p>
+          {store.referralCode ? (
+            <p className="rounded-lg border border-neutral-200 bg-canvas px-3 py-2 text-xs text-neutral-800">
+              Kode Referral Toko:{" "}
+              <strong className="font-mono text-brand-800">
+                {store.referralCode}
+              </strong>
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {store.status === "active" ? (
+              <Link
+                href={`/toko/${store.slug}/cetak`}
+                className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-600 px-4 text-xs font-semibold text-white hover:bg-brand-700"
+              >
+                Buka QR Code & Cetak Katalog PDF
+              </Link>
+            ) : (
+              <span className="text-xs text-neutral-500">
+                QR Code siap cetak aktif otomatis setelah toko disetujui admin.
+              </span>
+            )}
+            <a
+              href="/api/export/csv?type=seller_products"
+              className="inline-flex min-h-[40px] items-center rounded-lg border border-neutral-300 bg-white px-3.5 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+            >
+              Unduh CSV Produk
+            </a>
           </div>
         </div>
       </section>

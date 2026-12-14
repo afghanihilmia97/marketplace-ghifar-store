@@ -62,6 +62,7 @@ export type SellerStoreDetail = {
   isVerified: boolean;
   isOpenNow: boolean;
   fulfillmentOptions: string[];
+  referralCode: string | null;
   operatingHours: OperatingHoursMap;
   seoTitle: string | null;
   seoDescription: string | null;
@@ -140,6 +141,8 @@ export type SellerProductDetail = {
   compareAtPriceIdr: number | null;
   unit: string;
   status: ProductStatus;
+  variants: string[];
+  isCustomPrice: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
   stockQty: number;

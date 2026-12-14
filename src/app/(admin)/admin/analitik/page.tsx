@@ -7,13 +7,21 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Analitik Pasar & Pencarian
-        </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Data interaksi nyata dari pengunjung. Catatan: Klik WhatsApp adalah minat beli, bukan transaksi selesai.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            Analitik Pasar & Pencarian
+          </h1>
+          <p className="mt-1 text-sm text-neutral-600">
+            Data interaksi nyata dari pengunjung. Catatan: Klik WhatsApp adalah minat beli, bukan transaksi selesai.
+          </p>
+        </div>
+        <a
+          href="/api/export/csv?type=admin_searches"
+          className="inline-flex min-h-[40px] items-center rounded-lg border border-neutral-300 bg-white px-4 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+        >
+          Export CSV Pencarian
+        </a>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

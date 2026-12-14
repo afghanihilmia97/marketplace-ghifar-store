@@ -47,13 +47,21 @@ export default async function AdminStoresPage({
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          Toko & Verifikasi Seller
-        </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Aktifkan toko baru, setujui pengajuan verifikasi seller, atau tangguhkan toko yang melanggar ketentuan.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+            Toko & Verifikasi Seller
+          </h1>
+          <p className="mt-1 text-sm text-neutral-600">
+            Aktifkan toko baru, setujui pengajuan verifikasi seller, atau tangguhkan toko yang melanggar ketentuan.
+          </p>
+        </div>
+        <a
+          href="/api/export/csv?type=admin_stores"
+          className="inline-flex min-h-[40px] items-center rounded-lg border border-neutral-300 bg-white px-4 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+        >
+          Export CSV Toko
+        </a>
       </div>
 
       {params.saved ? (

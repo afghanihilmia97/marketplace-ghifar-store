@@ -56,7 +56,7 @@ export const getSellerStore = cache(
   const { data: store } = await supabase
     .from("stores")
     .select(
-      "id, owner_id, name, slug, description, logo_url, banner_url, whatsapp_number, status, is_verified, is_open_now, fulfillment_options, operating_hours, seo_title, seo_description, created_at, updated_at",
+      "id, owner_id, name, slug, description, logo_url, banner_url, whatsapp_number, status, is_verified, is_open_now, fulfillment_options, referral_code, operating_hours, seo_title, seo_description, created_at, updated_at",
     )
     .eq("owner_id", ownerId)
     .order("created_at", { ascending: true })
@@ -126,6 +126,7 @@ export const getSellerStore = cache(
     fulfillmentOptions: Array.isArray(store.fulfillment_options)
       ? store.fulfillment_options
       : ["pickup"],
+    referralCode: store.referral_code,
     operatingHours: parseOperatingHours(store.operating_hours),
     seoTitle: store.seo_title,
     seoDescription: store.seo_description,
@@ -385,7 +386,7 @@ export async function getSellerProductById(
   const { data: product } = await supabase
     .from("products")
     .select(
-      "id, store_id, category_id, title, slug, short_description, description, price_idr, compare_at_price_idr, unit, status, seo_title, seo_description",
+      "id, store_id, category_id, title, slug, short_description, description, price_idr, compare_at_price_idr, unit, status, variants, is_custom_price, seo_title, seo_description",
     )
     .eq("id", productId)
     .eq("store_id", storeId)
@@ -418,6 +419,8 @@ export async function getSellerProductById(
     compareAtPriceIdr: product.compare_at_price_idr,
     unit: product.unit,
     status: product.status,
+    variants: Array.isArray(product.variants) ? product.variants : [],
+    isCustomPrice: Boolean(product.is_custom_price),
     seoTitle: product.seo_title,
     seoDescription: product.seo_description,
     stockQty: availRes.data?.stock_qty ?? 0,

@@ -4,7 +4,9 @@ import {
   confirmProductStockAction,
   deleteProductAction,
 } from "@/features/seller/actions";
+import { CsvImportPanel } from "@/features/seller/components/csv-import-panel";
 import {
+  getActiveCategories,
   getSellerProducts,
   getSellerStore,
 } from "@/features/seller/queries";
@@ -84,7 +86,10 @@ export default async function SellerProductsPage({
     );
   }
 
-  const products = await getSellerProducts(store.id);
+  const [products, categories] = await Promise.all([
+    getSellerProducts(store.id),
+    getActiveCategories(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -114,6 +119,8 @@ export default async function SellerProductsPage({
           Data produk dan stok berhasil disimpan.
         </div>
       ) : null}
+
+      <CsvImportPanel categories={categories} />
 
       {products.length === 0 ? (
         <section className="rounded-2xl border border-neutral-200 bg-white p-8 text-center">

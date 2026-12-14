@@ -8,6 +8,7 @@ import { PageViewTracker } from "@/features/analytics/components/page-view-track
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
+import { RecentlyViewedTracker } from "@/features/catalog/components/recently-viewed";
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -20,6 +21,7 @@ import {
   buildBreadcrumbJsonLd,
   buildProductJsonLd,
 } from "@/features/seo/json-ld";
+import { ProductPurchasePanel } from "@/features/wa-cart/components/product-purchase-panel";
 import { hasSupabasePublicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -90,9 +92,11 @@ export default async function ProductDetailPage({
 
   let isFavorited = false;
   let storeFulfillment: string[] = [];
+  let productVariants: string[] = [];
+  let productIsCustomPrice = false;
   if (hasSupabasePublicEnv()) {
     const supabase = await createClient();
-    const [favRes, storeExtraRes] = await Promise.all([
+    const [favRes, storeExtraRes, prodExtraRes] = await Promise.all([
       currentUser
         ? supabase
             .from("favorites")
@@ -106,11 +110,20 @@ export default async function ProductDetailPage({
         .select("fulfillment_options")
         .eq("id", product.store.id)
         .maybeSingle(),
+      supabase
+        .from("products")
+        .select("variants, is_custom_price")
+        .eq("id", product.id)
+        .maybeSingle(),
     ]);
     isFavorited = Boolean(favRes.data);
     storeFulfillment = Array.isArray(storeExtraRes.data?.fulfillment_options)
       ? storeExtraRes.data.fulfillment_options
       : [];
+    productVariants = Array.isArray(prodExtraRes.data?.variants)
+      ? prodExtraRes.data.variants
+      : [];
+    productIsCustomPrice = Boolean(prodExtraRes.data?.is_custom_price);
   }
   const fulfillmentLabels = storeFulfillment
     .map(getFulfillmentLabel)
@@ -165,6 +178,12 @@ export default async function ProductDetailPage({
         storeId={product.store.id}
         productId={product.id}
         source="product_detail"
+      />
+      <RecentlyViewedTracker
+        slug={product.slug}
+        title={product.title}
+        priceIdr={product.price_idr}
+        storeName={product.store.name}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-neutral-600">
         <ol className="flex flex-wrap items-center gap-2">
@@ -268,22 +287,20 @@ export default async function ProductDetailPage({
                 </div>
               </dl>
 
-              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                <WhatsAppButton
-                  phone={product.store.whatsapp_number}
-                  message={whatsappMessage}
-                  label="Tanya / Pesan via WhatsApp"
-                  storeId={product.store.id}
+              <div className="mt-5">
+                <ProductPurchasePanel
                   productId={product.id}
-                  source="product_detail"
-                  className="flex-1"
+                  productTitle={product.title}
+                  productSlug={product.slug}
+                  priceIdr={product.price_idr}
+                  unit={product.unit}
+                  variants={productVariants}
+                  isCustomPrice={productIsCustomPrice}
+                  storeId={product.store.id}
+                  storeName={product.store.name}
+                  storeSlug={product.store.slug}
+                  storeWhatsapp={product.store.whatsapp_number}
                 />
-                <Link
-                  href={`/toko/${product.store.slug}`}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-50"
-                >
-                  Lihat Profil Toko
-                </Link>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4">
@@ -427,15 +444,60 @@ export default async function ProductDetailPage({
         )}
       </section>
 
-      {/* Produk Serupa */}
+      {/* Perbandingan Harga & Produk Serupa di Sekitar */}
       {relatedResult.ok && relatedResult.data.length > 0 ? (
         <section aria-labelledby="related-products-heading" className="space-y-4">
-          <h2
-            id="related-products-heading"
-            className="text-lg font-bold text-neutral-900"
-          >
-            Produk Serupa di {product.category.name}
-          </h2>
+          <div>
+            <h2
+              id="related-products-heading"
+              className="text-lg font-bold text-neutral-900"
+            >
+              Bandingkan Produk Serupa di {product.category.name}
+            </h2>
+            <p className="mt-1 text-xs text-neutral-600">
+              Bandingkan harga, lokasi toko, dan ketersediaan stok dari penjual lokal lain sebelum menghubungi WhatsApp.
+            </p>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-neutral-200 bg-neutral-50 font-semibold text-neutral-700">
+                <tr>
+                  <th className="px-4 py-2.5">Produk</th>
+                  <th className="px-4 py-2.5">Toko & Wilayah</th>
+                  <th className="px-4 py-2.5">Harga</th>
+                  <th className="px-4 py-2.5">Stok</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {relatedResult.data.map((item) => (
+                  <tr key={`cmp-${item.id}`}>
+                    <td className="px-4 py-2.5 font-semibold text-neutral-900">
+                      <Link
+                        href={`/produk/${item.slug}`}
+                        className="hover:text-brand-700 hover:underline"
+                      >
+                        {item.title}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-2.5 text-neutral-600">
+                      {item.store.name}
+                      {item.store.district_name
+                        ? ` (${item.store.district_name})`
+                        : ""}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2.5 font-bold text-brand-700">
+                      {formatIdr(item.price_idr)} / {item.unit}
+                    </td>
+                    <td className="px-4 py-2.5 text-neutral-700">
+                      {item.availability
+                        ? getAvailabilityLabel(item.availability.status)
+                        : "Konfirmasi"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {relatedResult.data.map((item) => (
               <ProductCard key={item.id} product={item} />

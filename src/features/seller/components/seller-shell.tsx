@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { NotificationBell } from "@/components/ui/notification-bell";
 import { logoutAction } from "@/features/auth/actions";
 import type { AuthUserProfile } from "@/features/auth/types";
 import type { SellerStoreDetail } from "@/features/seller/types";
@@ -103,6 +104,7 @@ export function SellerShell({ user, store, children }: SellerShellProps) {
           </div>
 
           <div className="hidden items-center gap-2 md:flex">
+            <NotificationBell />
             {user.role === "admin" ? (
               <Link
                 href="/admin"

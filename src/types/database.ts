@@ -166,6 +166,8 @@ export type Database = {
           operating_hours: Json;
           is_open_now: boolean;
           fulfillment_options: string[];
+          referral_code: string | null;
+          referred_by_code: string | null;
           seo_title: string | null;
           seo_description: string | null;
           canonical_url: string | null;
@@ -187,6 +189,8 @@ export type Database = {
           operating_hours?: Json;
           is_open_now?: boolean;
           fulfillment_options?: string[];
+          referral_code?: string | null;
+          referred_by_code?: string | null;
           seo_title?: string | null;
           seo_description?: string | null;
           canonical_url?: string | null;
@@ -206,6 +210,8 @@ export type Database = {
           operating_hours?: Json;
           is_open_now?: boolean;
           fulfillment_options?: string[];
+          referral_code?: string | null;
+          referred_by_code?: string | null;
           seo_title?: string | null;
           seo_description?: string | null;
           canonical_url?: string | null;
@@ -310,6 +316,8 @@ export type Database = {
           unit: string;
           status: ProductStatus;
           is_featured: boolean;
+          variants: string[];
+          is_custom_price: boolean;
           search_vector: unknown;
           seo_title: string | null;
           seo_description: string | null;
@@ -329,6 +337,8 @@ export type Database = {
           unit?: string;
           status?: ProductStatus;
           is_featured?: boolean;
+          variants?: string[];
+          is_custom_price?: boolean;
           seo_title?: string | null;
           seo_description?: string | null;
           created_at?: string;
@@ -345,6 +355,8 @@ export type Database = {
           unit?: string;
           status?: ProductStatus;
           is_featured?: boolean;
+          variants?: string[];
+          is_custom_price?: boolean;
           seo_title?: string | null;
           seo_description?: string | null;
           updated_at?: string;
@@ -733,6 +745,119 @@ export type Database = {
           is_public?: boolean;
           updated_by?: string | null;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      buyer_requests: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          requester_name: string;
+          whatsapp_number: string;
+          district_id: string | null;
+          category_id: string | null;
+          title: string;
+          details: string | null;
+          budget_idr: number | null;
+          status: "open" | "fulfilled" | "closed";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          requester_name: string;
+          whatsapp_number: string;
+          district_id?: string | null;
+          category_id?: string | null;
+          title: string;
+          details?: string | null;
+          budget_idr?: number | null;
+          status?: "open" | "fulfilled" | "closed";
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          title?: string;
+          details?: string | null;
+          budget_idr?: number | null;
+          status?: "open" | "fulfilled" | "closed";
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      collections: {
+        Row: {
+          id: string;
+          title: string;
+          slug: string;
+          description: string | null;
+          is_active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          slug: string;
+          description?: string | null;
+          is_active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          title?: string;
+          slug?: string;
+          description?: string | null;
+          is_active?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      collection_products: {
+        Row: {
+          id: string;
+          collection_id: string;
+          product_id: string;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          collection_id: string;
+          product_id: string;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          body: string | null;
+          href: string | null;
+          is_read: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title: string;
+          body?: string | null;
+          href?: string | null;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          is_read?: boolean;
         };
         Relationships: [];
       };

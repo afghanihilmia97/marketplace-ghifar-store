@@ -106,6 +106,8 @@ const productSchema = z.object({
   shortDescription: z.string().trim().max(220).optional(),
   description: z.string().trim().max(4000).optional(),
   status: z.enum(["draft", "published", "archived"]),
+  variants: z.array(z.string().trim().min(1).max(40)).max(12),
+  isCustomPrice: z.boolean(),
   stockQty: z.number().int().min(0, "Stok tidak boleh negatif."),
   availabilityStatus: z.enum([
     "in_stock",
@@ -470,6 +472,12 @@ export async function saveProductAction(
     .map((line) => line.trim())
     .filter(Boolean);
 
+  const rawVariants = String(formData.get("variants") ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .slice(0, 12);
+
   const parsed = productSchema.safeParse({
     productId: formData.get("productId") ?? "",
     title: formData.get("title"),
@@ -480,6 +488,8 @@ export async function saveProductAction(
     shortDescription: formData.get("shortDescription") ?? undefined,
     description: formData.get("description") ?? undefined,
     status: formData.get("status") || "published",
+    variants: rawVariants,
+    isCustomPrice: formData.get("isCustomPrice") === "on",
     stockQty,
     availabilityStatus: formData.get("availabilityStatus") || "in_stock",
     imageUrls: rawImageUrls,
@@ -541,6 +551,8 @@ export async function saveProductAction(
         compare_at_price_idr: parsed.data.compareAtPriceIdr,
         unit: parsed.data.unit,
         status: parsed.data.status,
+        variants: parsed.data.variants,
+        is_custom_price: parsed.data.isCustomPrice,
         is_featured: false,
         seo_title: parsed.data.seoTitle || null,
         seo_description: parsed.data.seoDescription || null,
@@ -568,6 +580,8 @@ export async function saveProductAction(
         compare_at_price_idr: parsed.data.compareAtPriceIdr,
         unit: parsed.data.unit,
         status: parsed.data.status,
+        variants: parsed.data.variants,
+        is_custom_price: parsed.data.isCustomPrice,
         seo_title: parsed.data.seoTitle || null,
         seo_description: parsed.data.seoDescription || null,
       })
@@ -673,4 +687,101 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   revalidatePath("/seller", "layout");
   revalidatePath("/katalog");
   revalidatePath("/");
+}
+
+export async function importProductsCsvAction(
+  _prevState: SellerActionState,
+  formData: FormData,
+): Promise<SellerActionState> {
+  if (!hasSupabasePublicEnv()) {
+    return { status: "error", message: "Konfigurasi Supabase belum lengkap." };
+  }
+
+  const user = await requireAuthenticatedUser("/seller/produk");
+  const store = await getSellerStore(user.id);
+  if (!store) {
+    return { status: "error", message: "Buat profil toko terlebih dahulu." };
+  }
+
+  const categoryId = String(formData.get("categoryId") ?? "").trim();
+  const csvText = String(formData.get("csvText") ?? "").trim();
+  if (!categoryId || !csvText) {
+    return {
+      status: "error",
+      message: "Pilih kategori dan tempel data CSV terlebih dahulu.",
+    };
+  }
+
+  const lines = csvText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) {
+    return { status: "error", message: "Data CSV kosong." };
+  }
+
+  const startIndex = lines[0]?.toLowerCase().startsWith("title,") ? 1 : 0;
+  const dataLines = lines.slice(startIndex, startIndex + 50);
+
+  const supabase = await createClient();
+  let importedCount = 0;
+
+  for (const line of dataLines) {
+    const cols = line.split(",").map((c) => c.trim());
+    const title = cols[0] ?? "";
+    const priceIdr = Number((cols[1] ?? "").replace(/\D/g, ""));
+    const unit = cols[2] || "pcs";
+    const stockQty = Math.max(0, Number((cols[3] ?? "10").replace(/\D/g, "")) || 0);
+    const shortDesc = cols.slice(4).join(", ") || null;
+
+    if (title.length < 3 || !Number.isFinite(priceIdr) || priceIdr < 100) {
+      continue;
+    }
+
+    const { data: inserted } = await supabase
+      .from("products")
+      .insert({
+        store_id: store.id,
+        category_id: categoryId,
+        title: title.slice(0, 120),
+        slug: makeUniqueSlug(title),
+        short_description: shortDesc ? shortDesc.slice(0, 220) : null,
+        price_idr: Math.round(priceIdr),
+        unit: unit.slice(0, 30),
+        status: "published",
+        is_featured: false,
+      })
+      .select("id")
+      .single();
+
+    if (inserted) {
+      await supabase.from("product_availability").upsert(
+        {
+          product_id: inserted.id,
+          stock_qty: stockQty,
+          status: stockQty > 0 ? "in_stock" : "out_of_stock",
+          last_confirmed_at: new Date().toISOString(),
+        },
+        { onConflict: "product_id" },
+      );
+      importedCount += 1;
+    }
+  }
+
+  if (importedCount === 0) {
+    return {
+      status: "error",
+      message:
+        "Tidak ada baris valid yang berhasil diimpor. Periksa format CSV (title,price_idr,unit,stock_qty,short_description).",
+    };
+  }
+
+  revalidatePath("/seller", "layout");
+  revalidatePath("/katalog");
+  revalidatePath("/");
+  return {
+    status: "success",
+    message: `${importedCount} produk berhasil diimpor dan ditayangkan.`,
+  };
 }

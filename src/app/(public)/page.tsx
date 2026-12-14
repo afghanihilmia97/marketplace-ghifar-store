@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState, ErrorState } from "@/components/ui/state-panels";
 import { ProductCard } from "@/features/catalog/components/product-card";
+import { RecentlyViewedSection } from "@/features/catalog/components/recently-viewed";
 import { StoreCard } from "@/features/catalog/components/store-card";
 import {
   getActiveCategories,
@@ -113,9 +114,23 @@ export default async function HomePage() {
             >
               Asisten Belanja
             </Link>
+            <Link
+              href="/buka-sekarang"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-neutral-300 bg-canvas px-4 text-sm font-semibold text-neutral-900 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700"
+            >
+              Buka Sekarang
+            </Link>
+            <Link
+              href="/permintaan"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-neutral-300 bg-canvas px-4 text-sm font-semibold text-neutral-900 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700"
+            >
+              Tulis Permintaan
+            </Link>
           </div>
         </div>
       </section>
+
+      <RecentlyViewedSection />
 
       {activePromos.length > 0 ? (
         <section aria-labelledby="home-promos-heading" className="space-y-4">

@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  ActiveLocationPicker,
+  type HeaderDistrictOption,
+} from "@/features/locations/components/active-location-picker";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -20,9 +24,13 @@ type HeaderUserSummary = {
 
 type PublicHeaderProps = {
   user?: HeaderUserSummary | null;
+  districts?: HeaderDistrictOption[];
 };
 
-export function PublicHeader({ user = null }: PublicHeaderProps) {
+export function PublicHeader({
+  user = null,
+  districts = [],
+}: PublicHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,6 +78,10 @@ export function PublicHeader({ user = null }: PublicHeaderProps) {
             Ghifar Store
           </span>
         </Link>
+
+        <div className="hidden lg:block">
+          <ActiveLocationPicker districts={districts} />
+        </div>
 
         <form
           onSubmit={handleSearch}

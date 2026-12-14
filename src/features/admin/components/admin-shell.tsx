@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { NotificationBell } from "@/components/ui/notification-bell";
 import { logoutAction } from "@/features/auth/actions";
 import type { AuthUserProfile } from "@/features/auth/types";
 import { cn, getInitials } from "@/lib/utils";
@@ -20,6 +21,7 @@ const ADMIN_NAV_ITEMS = [
   { href: "/admin/analitik", label: "Analitik Pasar", exact: false },
   { href: "/admin/wilayah", label: "Wilayah & Pilot", exact: false },
   { href: "/admin/kategori", label: "Kategori", exact: false },
+  { href: "/admin/koleksi", label: "Koleksi Tematik", exact: false },
   { href: "/admin/pengaturan", label: "Pengaturan", exact: false },
   { href: "/admin/audit", label: "Laporan & Audit Log", exact: false },
 ];
@@ -68,6 +70,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
           </Link>
 
           <div className="hidden items-center gap-2 md:flex">
+            <NotificationBell dark />
             <Link
               href="/seller"
               className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white"

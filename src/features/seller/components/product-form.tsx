@@ -201,6 +201,33 @@ export function ProductForm({ categories, product }: ProductFormProps) {
 
         <div>
           <label
+            htmlFor="product-variants"
+            className="mb-1.5 block text-sm font-semibold text-neutral-800"
+          >
+            Pilihan Varian <span className="font-normal text-neutral-500">(Opsional, pisahkan dengan koma)</span>
+          </label>
+          <input
+            id="product-variants"
+            name="variants"
+            type="text"
+            defaultValue={product?.variants.join(", ") ?? ""}
+            placeholder="Contoh: 1 kg, 5 kg, 10 kg atau Pedas, Sedang, Original"
+            className="min-h-[44px] w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:outline-none"
+          />
+        </div>
+
+        <label className="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-neutral-800">
+          <input
+            type="checkbox"
+            name="isCustomPrice"
+            defaultChecked={product?.isCustomPrice ?? false}
+            className="h-4 w-4 rounded border-neutral-300 accent-brand-600"
+          />
+          <span>Mode Jasa Custom (tampilkan sebagai &ldquo;Mulai dari / Minta Penawaran WA&rdquo;)</span>
+        </label>
+
+        <div>
+          <label
             htmlFor="product-short-desc"
             className="mb-1.5 block text-sm font-semibold text-neutral-800"
           >

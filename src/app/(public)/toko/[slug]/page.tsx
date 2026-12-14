@@ -15,6 +15,7 @@ import {
   buildBreadcrumbJsonLd,
   buildLocalBusinessJsonLd,
 } from "@/features/seo/json-ld";
+import { evaluateWibOperatingHours } from "@/lib/operating-hours";
 import { hasSupabasePublicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -98,11 +99,16 @@ export default async function StoreProfilePage({
   const { store, products, totalProducts } = storeData;
 
   let fulfillmentLabels: string[] = [];
+  let operatingSchedule: ReturnType<typeof evaluateWibOperatingHours> = {
+    isOpenNowBySchedule: null,
+    todayHoursText: null,
+    schedule: [],
+  };
   if (hasSupabasePublicEnv()) {
     const supabase = await createClient();
     const { data: extraStore } = await supabase
       .from("stores")
-      .select("fulfillment_options")
+      .select("fulfillment_options, operating_hours")
       .eq("id", store.id)
       .maybeSingle();
     if (Array.isArray(extraStore?.fulfillment_options)) {
@@ -110,6 +116,7 @@ export default async function StoreProfilePage({
         .map(getFulfillmentLabel)
         .filter((l): l is string => Boolean(l));
     }
+    operatingSchedule = evaluateWibOperatingHours(extraStore?.operating_hours);
   }
   const location = formatStoreLocation(store.district_name, store.city_name);
   const categories = categoriesResult.ok
@@ -229,6 +236,16 @@ export default async function StoreProfilePage({
                     {store.description}
                   </p>
                 ) : null}
+                {operatingSchedule.todayHoursText ? (
+                  <p className="mt-2 text-xs font-medium text-neutral-700">
+                    Jam Hari Ini: {operatingSchedule.todayHoursText}
+                    {operatingSchedule.isOpenNowBySchedule !== null
+                      ? operatingSchedule.isOpenNowBySchedule
+                        ? " (Dalam Jam Buka)"
+                        : " (Di Luar Jam Buka)"
+                      : ""}
+                  </p>
+                ) : null}
                 {fulfillmentLabels.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {fulfillmentLabels.map((label) => (
@@ -269,6 +286,38 @@ export default async function StoreProfilePage({
           </div>
         </div>
       </section>
+
+      {/* Jadwal Jam Operasional & Cetak Katalog */}
+      {operatingSchedule.schedule.length > 0 ? (
+        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-neutral-900">
+              Jadwal Jam Operasional (WIB)
+            </h2>
+            <Link
+              href={`/toko/${store.slug}/cetak`}
+              className="inline-flex min-h-[38px] items-center rounded-lg border border-neutral-300 bg-white px-3 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+            >
+              Lihat QR Code & Katalog PDF
+            </Link>
+          </div>
+          <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            {operatingSchedule.schedule.map((day) => (
+              <div
+                key={day.key}
+                className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
+                  day.isToday
+                    ? "border-brand-300 bg-brand-50 font-semibold text-brand-900"
+                    : "border-neutral-200 bg-canvas text-neutral-700"
+                }`}
+              >
+                <dt>{day.label}</dt>
+                <dd>{day.hoursText}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       {/* Filter Produk di Toko */}
       <section aria-labelledby="store-products-heading" className="space-y-5">
